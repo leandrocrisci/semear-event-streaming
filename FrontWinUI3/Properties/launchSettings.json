@@ -1,0 +1,10 @@
+{
+  "profiles": {
+    "FrontWinUI3 (Package)": {
+      "commandName": "MsixPackage"
+    },
+    "FrontWinUI3 (Unpackaged)": {
+      "commandName": "Project"
+    }
+  }
+}

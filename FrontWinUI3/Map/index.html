@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mapa de escolas</title>
+  <link rel="stylesheet" href="https://atlas.microsoft.com/sdk/javascript/mapcontrol/3/atlas.min.css">
+  <script src="https://atlas.microsoft.com/sdk/javascript/mapcontrol/3/atlas.min.js"></script>
+  <style>
+    html, body, #map { width: 100%; height: 100%; padding: 0; margin: 0; overflow: hidden; }
+    .map-popup { min-width: 190px; padding: 5px 7px; color: #0f172a; font: 13px/1.45 "Segoe UI", sans-serif; }
+    .map-popup-title { margin-bottom: 4px; font-size: 14px; font-weight: 700; }
+    .school-marker { width: 20px; height: 20px; border: 2px solid #fff; border-radius: 50%; box-shadow: 0 2px 6px #0f172a66; }
+  </style>
+</head>
+<body>
+  <div id="map" role="application" aria-label="Mapa interativo de escolas"></div>
+  <script>
+    "use strict";
+
+    let map;
+    let radiusSource;
+    let activePopup;
+    let markers = [];
+    let schools = [];
+    let selectedId = null;
+    let mapReady = false;
+    let tokenRequestId = 0;
+    const tokenCallbacks = new Map();
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, character => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      })[character]);
+    }
+
+    function markerColor(school) {
+      const rating = Number(school.estatisticas?.notaMedia);
+      if (!Number.isFinite(rating)) return "#64748b";
+      if (rating >= 4) return "#16a34a";
+      if (rating >= 2.5) return "#d97706";
+      return "#dc2626";
+    }
+
+    function circlePolygon(center, radiusMeters) {
+      const [longitude, latitude] = center;
+      const angularDistance = radiusMeters / 6371008.8;
+      const latitudeRadians = latitude * Math.PI / 180;
+      const longitudeRadians = longitude * Math.PI / 180;
+      const coordinates = [];
+
+      for (let index = 0; index <= 64; index += 1) {
+        const bearing = 2 * Math.PI * index / 64;
+        const pointLatitude = Math.asin(
+          Math.sin(latitudeRadians) * Math.cos(angularDistance)
+          + Math.cos(latitudeRadians) * Math.sin(angularDistance) * Math.cos(bearing)
+        );
+        const pointLongitude = longitudeRadians + Math.atan2(
+          Math.sin(bearing) * Math.sin(angularDistance) * Math.cos(latitudeRadians),
+          Math.cos(angularDistance) - Math.sin(latitudeRadians) * Math.sin(pointLatitude)
+        );
+        coordinates.push([pointLongitude * 180 / Math.PI, pointLatitude * 180 / Math.PI]);
+      }
+
+      return new atlas.data.Feature(new atlas.data.Polygon([coordinates]));
+    }
+
+    function drawSchools() {
+      if (!mapReady) return;
+      markers.forEach(marker => map.markers.remove(marker));
+      markers = [];
+      activePopup?.close();
+      activePopup = null;
+
+      schools.filter(school =>
+        Number.isFinite(Number(school.latitude))
+        && Number.isFinite(Number(school.longitude))
+      ).forEach(school => {
+        const position = [Number(school.longitude), Number(school.latitude)];
+        const markerElement = document.createElement("div");
+        markerElement.className = "school-marker";
+        markerElement.style.backgroundColor = markerColor(school);
+        markerElement.setAttribute("role", "button");
+        markerElement.setAttribute("aria-label", `${school.nome}, ${school.tipo}`);
+        const marker = new atlas.HtmlMarker({ position, htmlContent: markerElement, anchor: "center" });
+        map.markers.add(marker);
+        map.events.add("click", marker, () => {
+          window.chrome.webview.postMessage({ type: "schoolSelected", id: school.id });
+          showPopup(school, position);
+        });
+        markers.push(marker);
+      });
+
+      if (selectedId !== null) selectOnMap(selectedId);
+    }
+
+    function showPopup(school, position) {
+      activePopup?.close();
+      const rating = school.estatisticas.notaQualidadeMedia === "Sem avaliação"
+        ? "Sem avaliação"
+        : `★ ${escapeHtml(school.estatisticas.notaQualidadeMedia)}`;
+      activePopup = new atlas.Popup({
+        content: `<div class="map-popup"><div class="map-popup-title">${escapeHtml(school.nome)}</div>`
+          + `<div>${escapeHtml(school.enderecoFormatado)}</div>`
+          + `<div>${escapeHtml(school.tipo)} · ${rating}</div></div>`,
+        position,
+        pixelOffset: [0, -18]
+      });
+      activePopup.open(map);
+    }
+
+    function selectOnMap(id) {
+      selectedId = Number(id);
+      const school = schools.find(item => Number(item.id) === selectedId);
+      radiusSource.clear();
+      if (!school || !Number.isFinite(Number(school.latitude)) || !Number.isFinite(Number(school.longitude))) return;
+
+      const position = [Number(school.longitude), Number(school.latitude)];
+      const radius = Number(school.estatisticas.raioMaximoMetros);
+      if (radius > 0) radiusSource.add(circlePolygon(position, radius));
+      map.setCamera({
+        center: [position[0], position[1] - 0.04],
+        zoom: radius > 15000 ? 10 : radius > 5000 ? 12 : 14,
+        duration: 500
+      });
+      showPopup(school, position);
+    }
+
+    window.configureMap = function(clientId) {
+      if (!clientId || !window.atlas) return;
+      map = new atlas.Map("map", {
+        center: [-51.92528, -14.235004],
+        zoom: 4,
+        style: "satellite_road_labels",
+        authOptions: {
+          authType: "anonymous",
+          clientId,
+          getToken: (resolve, reject) => {
+            const requestId = ++tokenRequestId;
+            const timeout = window.setTimeout(() => {
+              tokenCallbacks.delete(requestId);
+              reject(new Error("A autenticação do Azure Maps excedeu o tempo limite."));
+            }, 30000);
+            tokenCallbacks.set(requestId, {
+              resolve: token => {
+                window.clearTimeout(timeout);
+                resolve(token);
+              },
+              reject: error => {
+                window.clearTimeout(timeout);
+                reject(error);
+              }
+            });
+            window.chrome.webview.postMessage({ type: "mapsToken", requestId });
+          }
+        }
+      });
+
+      map.events.add("ready", () => {
+        radiusSource = new atlas.source.DataSource();
+        map.sources.add(radiusSource);
+        map.layers.add(new atlas.layer.PolygonLayer(radiusSource, "selected-school-radius", {
+          fillColor: "#facc15",
+          fillOpacity: 0.15,
+          strokeColor: "#eab308",
+          strokeOpacity: 0.7,
+          strokeWidth: 2
+        }));
+        map.controls.add([
+          new atlas.control.ZoomControl(),
+          new atlas.control.CompassControl()
+        ], { position: "top-right" });
+        mapReady = true;
+        drawSchools();
+      });
+    };
+
+    window.renderSchools = function(items) {
+      schools = Array.isArray(items) ? items : [];
+      drawSchools();
+    };
+
+    window.resolveMapsToken = function(requestId, token, error) {
+      const callback = tokenCallbacks.get(Number(requestId));
+      if (!callback) return;
+      tokenCallbacks.delete(Number(requestId));
+      if (error || !token) {
+        window.chrome.webview.postMessage({ type: "mapsAuthError" });
+        callback.reject(new Error(error || "O serviço de autenticação não retornou um token."));
+        return;
+      }
+      callback.resolve(token);
+    };
+
+    window.setSelectedSchool = selectOnMap;
+    window.clearSelection = function() {
+      selectedId = null;
+      if (radiusSource) radiusSource.clear();
+      activePopup?.close();
+      activePopup = null;
+      if (mapReady) map.setCamera({ center: [-51.92528, -14.235004], zoom: 4, duration: 500 });
+    };
+  </script>
+</body>
+</html>

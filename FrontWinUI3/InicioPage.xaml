@@ -1,0 +1,34 @@
+<Page
+    x:Class="FrontWinUI3.InicioPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Background="#F4F7FB">
+    <ScrollViewer>
+        <StackPanel Padding="28" Spacing="18" MaxWidth="1120">
+            <Border Background="#2563EB" CornerRadius="18" Padding="28">
+                <StackPanel Spacing="8">
+                    <TextBlock Text="SEMEAR EVENT STREAMING" FontSize="12" FontWeight="SemiBold" Foreground="#BFDBFE" />
+                    <TextBlock Text="Gestão educacional baseada em dados" FontSize="34" FontWeight="Bold" Foreground="White" TextWrapping="Wrap" />
+                    <TextBlock Text="Cadastros, avaliações, CRM, suprimentos, Kafka e indicadores em uma aplicação desktop integrada à API Spring Boot."
+                               FontSize="15" Foreground="#DBEAFE" TextWrapping="Wrap" MaxWidth="760" />
+                </StackPanel>
+            </Border>
+
+            <TextBlock Text="Módulos principais" FontSize="21" FontWeight="SemiBold" Foreground="#0F172A" />
+            <VariableSizedWrapGrid Orientation="Horizontal" ItemWidth="260" ItemHeight="150" MaximumRowsOrColumns="4">
+                <Border Margin="6" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="12" Padding="16">
+                    <StackPanel Spacing="7"><TextBlock Text="Dashboard" FontWeight="SemiBold" /><TextBlock Text="KPIs, mapa e indicadores das escolas." TextWrapping="Wrap" /></StackPanel>
+                </Border>
+                <Border Margin="6" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="12" Padding="16">
+                    <StackPanel Spacing="7"><TextBlock Text="Cadastros" FontWeight="SemiBold" /><TextBlock Text="Escolas, cursos, alunos, professores e endereços." TextWrapping="Wrap" /></StackPanel>
+                </Border>
+                <Border Margin="6" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="12" Padding="16">
+                    <StackPanel Spacing="7"><TextBlock Text="Qualidade" FontWeight="SemiBold" /><TextBlock Text="Avaliações de cursos e instituições." TextWrapping="Wrap" /></StackPanel>
+                </Border>
+                <Border Margin="6" Background="White" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="12" Padding="16">
+                    <StackPanel Spacing="7"><TextBlock Text="Kafka e automação" FontWeight="SemiBold" /><TextBlock Text="Estudo de eventos, schemas e workflow n8n." TextWrapping="Wrap" /></StackPanel>
+                </Border>
+            </VariableSizedWrapGrid>
+        </StackPanel>
+    </ScrollViewer>
+</Page>

@@ -1,0 +1,20 @@
+{
+  "type": "record",
+  "name": "EnderecoEscola",
+  "namespace": "semear.lab",
+  "doc": "Endereço vinculado a uma escola, transferido entre memória, Kafka e PostgreSQL",
+  "fields": [
+    {"name": "uuid", "type": "string"},
+    {"name": "escola_uuid", "type": "string"},
+    {"name": "logradouro", "type": "string"},
+    {"name": "numero", "type": ["null", "string"], "default": null},
+    {"name": "bairro", "type": ["null", "string"], "default": null},
+    {"name": "cidade", "type": "string"},
+    {"name": "estado", "type": "string"},
+    {"name": "cep", "type": ["null", "string"], "default": null},
+    {"name": "tipo_localizacao", "type": "string"},
+    {"name": "latitude", "type": ["null", "double"], "default": null},
+    {"name": "longitude", "type": ["null", "double"], "default": null},
+    {"name": "formatted_address", "type": ["null", "string"], "default": null}
+  ]
+}

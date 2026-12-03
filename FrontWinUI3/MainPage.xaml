@@ -1,0 +1,142 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<Page
+    x:Class="FrontWinUI3.MainPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:local="using:FrontWinUI3"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    Background="#F4F7FB"
+    Loaded="Page_Loaded"
+    mc:Ignorable="d">
+    <Grid RowDefinitions="Auto,Auto,*">
+        <Border Grid.Row="0" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="0,0,0,1">
+            <Grid ColumnDefinitions="*,Auto" Padding="28,18">
+                <StackPanel Spacing="3">
+                    <TextBlock FontSize="12" FontWeight="SemiBold" Foreground="#64748B" Text="SEMEAR  /  EDUCAÇÃO E STREAMING" />
+                    <TextBlock FontSize="25" FontWeight="Bold" Foreground="#0F172A" Text="Panorama das escolas" />
+                    <TextBlock FontSize="13" Foreground="#64748B" Text="Indicadores educacionais e distribuição geográfica" />
+                </StackPanel>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center" Orientation="Horizontal" Spacing="12">
+                    <TextBlock x:Name="StatusText" VerticalAlignment="Center" Foreground="#64748B" Text="Preparando painel..." />
+                    <ProgressRing x:Name="LoadingRing" Width="22" Height="22" IsActive="False" />
+                    <Button x:Name="RefreshButton" Click="RefreshButton_Click" Content="Atualizar dados" />
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Row="1" ColumnDefinitions="*,*,*,*" ColumnSpacing="14" Padding="24,18,24,16">
+            <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="12" Padding="18">
+                <StackPanel Spacing="5">
+                    <TextBlock FontSize="12" Foreground="#64748B" Text="ESCOLAS" />
+                    <TextBlock x:Name="TotalEscolasText" FontSize="27" FontWeight="Bold" Foreground="#0F172A" Text="—" />
+                    <TextBlock x:Name="EscolasNoMapaText" FontSize="12" Foreground="#64748B" Text="Aguardando dados" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="1" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="12" Padding="18">
+                <StackPanel Spacing="5">
+                    <TextBlock FontSize="12" Foreground="#64748B" Text="ALUNOS" />
+                    <TextBlock x:Name="TotalAlunosText" FontSize="27" FontWeight="Bold" Foreground="#0F172A" Text="—" />
+                    <TextBlock FontSize="12" Foreground="#64748B" Text="Vinculados às escolas" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="2" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="12" Padding="18">
+                <StackPanel Spacing="5">
+                    <TextBlock FontSize="12" Foreground="#64748B" Text="QUALIDADE MÉDIA" />
+                    <TextBlock x:Name="NotaMediaText" FontSize="27" FontWeight="Bold" Foreground="#0F172A" Text="—" />
+                    <TextBlock x:Name="EscolasAvaliadasText" FontSize="12" Foreground="#64748B" Text="Sem avaliações" />
+                </StackPanel>
+            </Border>
+            <Border Grid.Column="3" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="12" Padding="18">
+                <StackPanel Spacing="5">
+                    <TextBlock FontSize="12" Foreground="#64748B" Text="ALUNOS EM ZONA RURAL" />
+                    <TextBlock x:Name="PercentualRuralText" FontSize="27" FontWeight="Bold" Foreground="#0F172A" Text="—" />
+                    <TextBlock x:Name="AlunosRuraisText" FontSize="12" Foreground="#64748B" Text="Aguardando dados" />
+                </StackPanel>
+            </Border>
+        </Grid>
+
+        <Grid Grid.Row="2" ColumnDefinitions="2.1*,*" ColumnSpacing="18" Padding="24,0,24,24">
+            <Border Grid.Column="0" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="14">
+                <Grid>
+                    <WebView2 x:Name="MapView" />
+                    <Border x:Name="MapConfigPanel" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="16" Background="#FFFFFF" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="10" Padding="14" Visibility="Collapsed">
+                        <TextBlock x:Name="MapConfigText" MaxWidth="520" TextWrapping="Wrap" Foreground="#334155" />
+                    </Border>
+                </Grid>
+            </Border>
+
+            <Border Grid.Column="1" Background="#FFFFFF" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="14" Padding="20">
+                <Grid>
+                    <StackPanel x:Name="SchoolListPanel" Spacing="14">
+                        <StackPanel Spacing="3">
+                            <TextBlock FontSize="19" FontWeight="SemiBold" Foreground="#0F172A" Text="Escolas localizadas" />
+                            <TextBlock x:Name="ListaResumoText" FontSize="12" Foreground="#64748B" Text="Selecione uma escola no mapa ou na lista." />
+                        </StackPanel>
+                        <TextBox x:Name="SearchBox" PlaceholderText="Buscar escola ou endereço..." TextChanged="SearchBox_TextChanged" />
+                        <ListView x:Name="SchoolListView" SelectionMode="Single" SelectionChanged="SchoolListView_SelectionChanged">
+                            <ListView.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel Padding="8,7" Spacing="4">
+                                        <TextBlock FontWeight="SemiBold" Foreground="#0F172A" Text="{Binding Nome}" TextTrimming="CharacterEllipsis" />
+                                        <StackPanel Orientation="Horizontal" Spacing="8">
+                                            <TextBlock FontSize="12" Foreground="#475569" Text="{Binding Tipo}" />
+                                            <TextBlock FontSize="12" Foreground="#CBD5E1" Text="•" />
+                                            <TextBlock FontSize="12" Foreground="#475569" Text="{Binding Estatisticas.NotaQualidadeMedia}" />
+                                            <TextBlock FontSize="12" Foreground="#CBD5E1" Text="•" />
+                                            <TextBlock FontSize="12" Foreground="#475569" Text="{Binding Estatisticas.TotalAlunos}" />
+                                            <TextBlock FontSize="12" Foreground="#475569" Text="alunos" />
+                                        </StackPanel>
+                                        <TextBlock FontSize="11" Foreground="#64748B" Text="{Binding EnderecoFormatado}" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                </DataTemplate>
+                            </ListView.ItemTemplate>
+                        </ListView>
+                        <TextBlock x:Name="SemLocalizacaoText" TextWrapping="Wrap" Foreground="#92400E" Visibility="Collapsed" />
+                        <TextBlock x:Name="ListaVaziaText" HorizontalAlignment="Center" Foreground="#64748B" Text="Nenhuma escola encontrada." Visibility="Collapsed" />
+                    </StackPanel>
+
+                    <ScrollViewer x:Name="SchoolDetailPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                        <StackPanel Spacing="14">
+                            <Button HorizontalAlignment="Left" Click="CloseDetailsButton_Click" Content="←  Voltar ao panorama" />
+                            <StackPanel Spacing="3">
+                                <TextBlock x:Name="SelectedSchoolName" FontSize="19" FontWeight="Bold" Foreground="#0F172A" TextWrapping="Wrap" />
+                                <TextBlock x:Name="SelectedSchoolAddress" FontSize="12" Foreground="#64748B" TextWrapping="Wrap" />
+                                <TextBlock x:Name="SelectedSchoolType" FontSize="12" Foreground="#2563EB" />
+                            </StackPanel>
+                            <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="14">
+                                <StackPanel Spacing="6">
+                                    <TextBlock FontWeight="SemiBold" Foreground="#334155" Text="Índice de qualidade da instituição" />
+                                    <TextBlock x:Name="SelectedSchoolRating" FontSize="17" FontWeight="Bold" Foreground="#B45309" />
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="14">
+                                <StackPanel Spacing="6">
+                                    <TextBlock FontWeight="SemiBold" Foreground="#334155" Text="Perfil demográfico dos estudantes" />
+                                    <TextBlock x:Name="SelectedStudentTotal" Foreground="#475569" />
+                                    <TextBlock x:Name="SelectedUrbanStudents" Foreground="#475569" />
+                                    <TextBlock x:Name="SelectedRuralStudents" Foreground="#475569" />
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="14">
+                                <StackPanel Spacing="6">
+                                    <TextBlock FontWeight="SemiBold" Foreground="#334155" Text="Indicadores de deslocamento espacial" />
+                                    <TextBlock x:Name="SelectedAverageDistance" Foreground="#475569" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="SelectedMaximumDistance" Foreground="#475569" TextWrapping="Wrap" />
+                                    <TextBlock x:Name="SelectedAverageTime" Foreground="#475569" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                            <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="10" Padding="14">
+                                <StackPanel Spacing="6">
+                                    <TextBlock FontWeight="SemiBold" Foreground="#334155" Text="Logística de transporte coletivo" />
+                                    <TextBlock x:Name="SelectedBusStudents" Foreground="#475569" TextWrapping="Wrap" />
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Foreground="#64748B" FontSize="11" Text="A visualização aérea usa o Azure Maps. A disponibilidade de imagens varia por região." TextWrapping="Wrap" />
+                        </StackPanel>
+                    </ScrollViewer>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Page>

@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Plano focado de runtime Java e organização conservadora do backend; não executar sem resolver as decisões indicadas.",
+  "tasks": [
+    {
+      "type": "upgrade",
+      "id": "001-upgrade-java-runtime",
+      "description": "Alinhar o runtime Java do backend à versão GA mais recente que seja compatível e aprovada.",
+      "reason": "O JDK 27 é GA na data atual, mas o Spring Boot 3.5.16 declarado suporta até Java 25, que já está configurado.",
+      "requirements": "Antes de editar, registrar status/branch/histórico Git e preservar todo o trabalho preexistente. Verificar fontes oficiais de lançamento e matrizes de suporte para o framework e dependências. Java 25 é o limite documentado para Spring Boot 3.5.16; manter essa combinação sem mudanças se não houver aprovação para atualizar o framework. Para Java 27, parar e solicitar autorização para avaliar Spring Boot 4.2.0 e compatibilidade de dependências/integrações; não realizar atualização major implicitamente. Após decisão e compatibilidade confirmada, alinhar apenas os pins necessários do pom.xml, Dockerfile, wrappers/configuração CI ou scripts realmente existentes e documentação relevante. Não alterar dependências não relacionadas nem sobrescrever alterações preexistentes. Executar somente build e testes do backend pertinentes e relatar o alvo efetivamente adotado.",
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "002-review-backend-structure",
+      "description": "Reduzir duplicações e melhorar a organização do backend sem remover conteúdo ambíguo.",
+      "reason": "O repositório contém diretórios Java paralelos e trabalho preexistente que requer inspeção antes de qualquer limpeza.",
+      "requirements": "Antes de editar, inspecionar backendJava e projetofinal, fontes e artefatos, usos/referências no repositório, manifests, entrypoints, Docker/CI/scripts, status e histórico Git. Confirmar origem e uso de cada candidato a deduplicação; semelhança superficial não é evidência suficiente. Fazer somente refatorações seguras, diretamente relacionadas e sem perda de conteúdo. Não apagar nem mover arquivos, dados, arquivos não rastreados ou saídas de build. Se a redução de duplicação exigir escolher uma implementação/diretório canônico e as evidências não estabelecerem claramente essa escolha, parar antes de qualquer remoção/movimentação e pedir decisão explícita ao usuário. Atualizar documentação pertinente e validar apenas o backend afetado.",
+      "dependencies": [
+        "001-upgrade-java-runtime"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "security",
+      "id": "003-review-upgrade-dependency-impact",
+      "description": "Verificar o impacto de segurança das dependências alteradas diretamente pelo alvo Java aprovado.",
+      "reason": "A mudança de runtime pode exigir alterações diretamente relacionadas no framework ou em dependências.",
+      "requirements": "Limitar a verificação às dependências efetivamente alteradas para suportar o runtime aprovado. Não executar auditoria geral do repositório nem atualizar dependências sem relação com essa mudança. Registrar achados; qualquer correção deve permanecer dentro do escopo autorizado e preservar alterações preexistentes.",
+      "dependencies": [
+        "001-upgrade-java-runtime",
+        "002-review-backend-structure"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    }
+  ],
+  "metadata": {
+    "planName": "java-27-runtime-and-structure-20261122",
+    "projectName": "Semear Event Streaming",
+    "language": "java",
+    "createdAt": "2026-11-22T14:16:50-03:00",
+    "version": "1.0"
+  }
+}

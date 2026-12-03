@@ -1,0 +1,14 @@
+{
+  "type": "record",
+  "name": "Professor",
+  "namespace": "semear.event.streaming.lab.avro",
+  "fields": [
+    { "name": "uuid", "type": "string" },
+    { "name": "nome", "type": "string" },
+    { "name": "email", "type": ["null", "string"], "default": null },
+    { "name": "telefone", "type": ["null", "string"], "default": null },
+    { "name": "especialidade", "type": ["null", "string"], "default": null },
+    { "name": "biografia", "type": ["null", "string"], "default": null },
+    { "name": "escola_uuid", "type": ["null", "string"], "default": null }
+  ]
+}

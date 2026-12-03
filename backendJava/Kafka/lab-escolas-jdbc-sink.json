@@ -1,0 +1,27 @@
+{
+  "name": "lab-escolas-jdbc-sink",
+  "config": {
+    "connector.class": "io.confluent.connect.jdbc.JdbcSinkConnector",
+    "tasks.max": "1",
+    "topics": "lab-escolas",
+    "connection.url": "jdbc:postgresql://postgres:5432/semeardb",
+    "connection.user": "postgres",
+    "connection.password": "postgres",
+    "key.converter": "org.apache.kafka.connect.storage.StringConverter",
+    "value.converter": "io.confluent.connect.avro.AvroConverter",
+    "value.converter.schema.registry.url": "http://schema-registry:8081",
+    "insert.mode": "upsert",
+    "pk.mode": "record_value",
+    "pk.fields": "uuid",
+    "table.name.format": "escolas",
+    "auto.create": "false",
+    "auto.evolve": "false",
+    "transforms": "meta",
+    "transforms.meta.type": "org.apache.kafka.connect.transforms.InsertField$Value",
+    "transforms.meta.partition.field": "kafka_partition",
+    "transforms.meta.offset.field": "kafka_offset",
+    "transforms.meta.timestamp.field": "kafka_timestamp",
+    "transforms.meta.static.field": "sync_origem",
+    "transforms.meta.static.value": "CONNECT"
+  }
+}

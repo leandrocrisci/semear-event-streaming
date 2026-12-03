@@ -1,0 +1,14 @@
+{
+    "configurations": [
+        {
+            "type": "java",
+            "name": "Spring Boot-SemearApplication<streaming>",
+            "request": "launch",
+            "cwd": "${workspaceFolder}",
+            "mainClass": "semear.event.streaming.SemearApplication",
+            "projectName": "streaming",
+            "args": "",
+            "envFile": "${workspaceFolder}/.env"
+        }
+    ]
+}

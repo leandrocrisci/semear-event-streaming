@@ -1,0 +1,71 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "description": "Plano de implementação local do CRM educacional, aprovação de avaliações e atualização compatível da plataforma.",
+  "tasks": [
+    {
+      "type": "upgrade",
+      "id": "001-upgrade-java-spring",
+      "description": "Atualizar Java e Spring para uma base moderna e compatível com o CRM integrado.",
+      "reason": "O portal atual usa Java 25 com Spring Boot 3.5.16, enquanto o CRM-fonte usa Java 21 e Spring Boot 3.3.1; alinhar a plataforma antes da integração reduz incompatibilidades.",
+      "requirements": "Atualizar o backend existente para Java 25 e Spring Boot 4.x, mantendo compatibilidade com as bibliotecas efetivamente utilizadas e preparando a base para adaptar o CRM-fonte. Preservar os contratos da API, a autenticação e os dados existentes; atualizar configurações e dependências apenas conforme necessário. Corrigir incompatibilidades e validar compilação e testes do backend antes de seguir para as transformações.",
+      "dependencies": [],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "002-transform-integrate-crm-educacional",
+      "description": "Integrar ao portal uma área de CRM em português, adequada ao relacionamento educacional.",
+      "reason": "O CRM-fonte fornece conceitos reutilizáveis de relacionamento, mas está incompleto e não oferece frontend; o portal atual já possui interface e dados educacionais em produção local.",
+      "requirements": "Inspecionar e reutilizar seletivamente os conceitos adequados do CRM-fonte (incluindo clientes/contatos, organizações, ofertas e interações quando pertinentes), adaptando-os ao domínio existente de escolas, cursos, professores e alunos. Incorporar a experiência na interface React/Fluent UI existente, em português do Brasil, consolidando os dois itens de avaliação do menu em uma área de CRM sem eliminar rotas ou APIs que continuem sendo usadas. Preservar a arquitetura, a autenticação, os cadastros e os dados atuais; não criar aplicação ou banco paralelo e não duplicar entidades educacionais. Avaliar e incluir recursos modernos de CRM que sirvam ao contexto, priorizando busca/filtros e histórico de interações ou acompanhamento somente quando compatíveis com o escopo. Confirmar licença e atribuição do código-fonte antes de reutilizá-lo. Validar build e testes relacionados ao CRM.",
+      "dependencies": [
+        "001-upgrade-java-spring"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "transform",
+      "id": "003-transform-avaliacoes-aprovacao",
+      "description": "Integrar avaliações de escolas e cursos ao CRM com uma etapa de aprovação rastreável.",
+      "reason": "O portal já registra notas para escolas e cursos; a solicitação exige que o processo de avaliação inclua aprovação administrada por professores ou pelo perfil confirmado.",
+      "requirements": "Estender o fluxo existente de avaliação de qualidade das escolas e de avaliação dos cursos na interface, API e banco de dados, preservando as notas, comentários, escalas e registros atuais. Implementar a etapa de submissão e aprovação conforme a decisão de produto sobre os papéis de professor e administrador; registrar estado e responsável pela decisão e apresentar o resultado de forma clara em pt-BR. Fazer alterações de esquema aditivas, com migração segura e sem perda de dados. Manter relatórios e agregações coerentes com a política de aprovação que for confirmada; não assumir silenciosamente quais estados entram nos indicadores. Incluir testes de regras de acesso, transições de estado, validação das notas e integração frontend/API.",
+      "dependencies": [
+        "002-transform-integrate-crm-educacional"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "true",
+        "passUnitTests": "true"
+      }
+    },
+    {
+      "type": "security",
+      "id": "004-security-cve-review",
+      "description": "Verificar e remediar vulnerabilidades de dependências alteradas ou incorporadas.",
+      "reason": "A atualização da plataforma e a integração do CRM alteram dependências Java e frontend.",
+      "requirements": "Executar verificação de vulnerabilidades/CVEs nas dependências Java e frontend envolvidas na atualização e integração. Corrigir vulnerabilidades confirmadas com versões compatíveis, sem introduzir regressões nos fluxos de autenticação ou aprovação. Registrar limitações quando não houver correção compatível e confirmar builds e testes após os ajustes.",
+      "dependencies": [
+        "003-transform-avaliacoes-aprovacao"
+      ],
+      "successCriteria": {
+        "passBuild": "true",
+        "generateNewUnitTests": "false",
+        "passUnitTests": "true"
+      }
+    }
+  ],
+  "metadata": {
+    "planName": "crm-educacional",
+    "projectName": "Semear — Portal de Gestão Educacional",
+    "language": "java",
+    "createdAt": "2026-11-16T15:10:29.622-03:00",
+    "version": "1.0"
+  }
+}

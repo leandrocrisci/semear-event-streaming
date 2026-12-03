@@ -1,0 +1,13 @@
+{
+  "type": "record",
+  "name": "Escola",
+  "namespace": "semear.lab",
+  "doc": "Cadastro de escola transferido entre memória, Kafka e PostgreSQL",
+  "fields": [
+    {"name": "uuid", "type": "string"},
+    {"name": "nome", "type": "string"},
+    {"name": "tipo", "type": "string"},
+    {"name": "telefone", "type": ["null", "string"], "default": null},
+    {"name": "email", "type": ["null", "string"], "default": null}
+  ]
+}
