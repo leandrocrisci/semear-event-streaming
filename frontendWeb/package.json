@@ -13,7 +13,7 @@
     "@fluentui/react-components": "^9.74.9",
     "@fluentui/react-icons": "^2.0.344",
     "@vis.gl/react-google-maps": "^1.10.1",
-    "axios": "^1.20.0",
+    "axios": "^1.22.0",
     "bootstrap": "^5.3.8",
     "console-feed": "^3.8.0",
     "cors": "^2.8.6",
